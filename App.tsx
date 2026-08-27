@@ -18,12 +18,7 @@ import {
   Linking,
 } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
-import {
-  Ionicons,
-  MaterialCommunityIcons,
-  Feather,
-  FontAwesome5,
-} from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 
 const { width } = Dimensions.get('window');
 const TIMER_SIZE = Math.min(width * 0.72, 280);
@@ -321,7 +316,7 @@ export default function App() {
   ]);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
     if (isRunning) {
       targetEndTimeRef.current = Date.now() + timeLeft * 1000;
       interval = setInterval(() => {
@@ -425,6 +420,15 @@ export default function App() {
           ? { ...r, completed: !r.completed, streak: !r.completed ? r.streak + 1 : Math.max(0, r.streak - 1) }
           : r
       )
+    );
+  };
+
+  const handleTestRoutineNotification = (routine: DailyRoutine) => {
+    triggerNotification(
+      `🔔 Nhắc thói quen: ${routine.title}`,
+      routine.reminderEnabled
+        ? `Thói quen này được đặt nhắc lúc ${routine.reminderTime}.`
+        : 'Thông báo cho thói quen này hiện đang tắt.'
     );
   };
 
@@ -1427,7 +1431,7 @@ export default function App() {
                           <View style={styles.rowAlign}>
                             <Ionicons name="calendar-outline" size={13} color="rgba(255,255,255,0.6)" />
                             <Text style={styles.sheetDateRangeText}>
-                              {t.startDate} $\rightarrow$ {t.endDate}
+                              {t.startDate} → {t.endDate}
                             </Text>
                           </View>
                           <Text style={[styles.progressStatusLabel, { color: cat.color }]}>
